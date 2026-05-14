@@ -1,0 +1,43 @@
+
+body {
+    background: #f5f7fb;
+}
+
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+.card {
+    border-radius: 16px;
+    border: none;
+}
+
+.project-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    height: 100%;
+}
+
+.like-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    z-index: 2;
+}
+
+.project-open-btn {
+    background: #212529;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+}

@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Профиль пользователя{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<link rel="stylesheet" href="{% static 'css/skills.css' %}">
+{% endblock %}
+
+{% with page_id="profile" %}
+{% block content %}
+
+<div class="profile-container">
+
+    <div class="profile-header">
+
+        <div class="profile-info">
+
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="Аватар" class="profile-avatar">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="Аватар" class="profile-avatar">
+            {% endif %}
+
+            <div class="profile-details">
+
+                <h2 class="profile-name">
+                    {{ user.name }} {{ user.surname }}
+                </h2>
+
+                <p class="profile-description">
+                    {{ user.about|default:"Описание профиля пока не добавлено." }}
+                </p>
+
+                <div class="profile-contacts">
+
+                    {% if user.email %}
+                    <span>
+                        {% include 'includes/svg/email.html' %}
+                        {{ user.email }}
+                    </span>
+                    {% endif %}
+
+                    {% if user.phone %}
+                    <span>
+                        {% include 'includes/svg/phone.html' %}
+                        {{ user.phone }}
+                    </span>
+                    {% endif %}
+
+                    {% if user.github_url %}
+                    <span>
+                        {% include 'includes/svg/github.html' %}
+                        <a href="{{ user.github_url }}" target="_blank">
+                            GitHub
+                        </a>
+                    </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="profile-actions">
+
+            <a href="#"
+               class="black-button black-button-share share-button"
+               data-url="/users/{{ user.id }}">
+
+                {% include 'includes/svg/share.html' %}
+
+            </a>
+
+            {% if request.user.id == user.id %}
+
+            <a href="/users/edit-profile" class="black-button">
+
+                {% include 'includes/svg/pen.html' %}
+                Редактировать
+
+            </a>
+
+            <a href="/projects/create-project" class="black-button">
+
+                {% include 'includes/svg/plus.html' %}
+                Добавить проект
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <h3>Навыки</h3>
+
+    <div class="skills-section"
+         data-user-id="{{ user.id }}"
+         data-is-owner="{% if request.user.id == user.id %}true{% else %}false{% endif %}"
+         data-autocomplete-url="/users/skills/"
+         data-add-url="/users/{{ user.id }}/skills/add/">
+
+        <div class="skills-tags" id="skills-tags">
+
+            {% for skill in user.skills.all %}
+
+            <span class="skill-tag" data-skill-id="{{ skill.id }}">
+
+                {{ skill.name }}
+
+                {% if request.user.id == user.id %}
+                <button type="button"
+                        class="skill-remove-btn"
+                        data-skill-id="{{ skill.id }}">
+                    ×
+                </button>
+                {% endif %}
+
+            </span>
+
+            {% empty %}
+
+            <span class="skills-empty" id="skills-empty">
+                Навыки не добавлены
+            </span>
+
+            {% endfor %}
+
+        </div>
+
+        {% if request.user.id == user.id %}
+
+        <button type="button"
+                class="skill-add-btn"
+                id="skill-add-btn">
+
+            + Добавить навык
+
+        </button>
+
+        <div class="skill-input-wrapper"
+             id="skill-input-wrapper"
+             style="display:none;">
+
+            <input type="text"
+                   id="skill-input"
+                   class="skill-input"
+                   placeholder="Введите навык">
+
+            <div class="skill-suggestions"
+                 id="skill-suggestions">
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <h3>
+        Проекты ({{ user.owned_projects.all|length }})
+    </h3>
+
+    <div class="collapsed-project-grid">
+
+        {% for project in user.owned_projects.all %}
+
+        <div class="collapsed-project-card">
+
+            <div class="collapsed-project-card-header">
+
+                <h4>
+                    <a href="/projects/{{ project.id }}">
+                        {{ project.name }}
+                    </a>
+                </h4>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p>Пока нет проектов</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/user_skills.js' %}"></script>
+
+{% endblock %}
+{% endwith %}
